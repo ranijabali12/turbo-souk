@@ -1,12 +1,12 @@
 name: IPA
 on: [push, workflow_dispatch]
+permissions: { contents: write }
+concurrency: { group: ipa, cancel-in-progress: true }
 jobs:
   ipa:
-    strategy:
-      fail-fast: false
-      matrix: { maquina: [macos-15, macos-15-intel, macos-26] }
-    runs-on: ${{ matrix.maquina }}
-    timeout-minutes: 25
+    runs-on: macos-26
+    timeout-minutes: 30
+    env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen && xcodegen generate
@@ -14,6 +14,17 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project TurboSouk.xcodeproj -scheme TurboSouk -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee x.log | tail -5 || { grep -E "error:" x.log | sort -u | head -8 | while read l; do echo "::error::$l"; done; exit 1; }
-      - run: mkdir Payload && cp -r build/Build/Products/Release-iphoneos/TurboSouk.app Payload/ && zip -qr TurboSouk.ipa Payload && ls -la TurboSouk.ipa Payload/TurboSouk.app
-      - uses: actions/upload-artifact@v4
-        with: { name: "TurboSouk-${{ matrix.maquina }}", path: TurboSouk.ipa }
+      - run: mkdir Payload && cp -r build/Build/Products/Release-iphoneos/TurboSouk.app Payload/ && zip -qr TurboSouk.ipa Payload
+      - name: Publica
+        run: |
+          gh release view iphone >/dev/null 2>&1 || gh release create iphone --title "Turbo Souk para iPhone" --notes "Arquivo sem assinatura. Instale com o Sideloadly e o seu Apple ID."
+          gh release upload iphone TurboSouk.ipa --clobber
+      - name: Abre no simulador
+        continue-on-error: true
+        run: |
+          xcodebuild -project TurboSouk.xcodeproj -scheme TurboSouk -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath sim CODE_SIGNING_ALLOWED=NO build | tail -2
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if 'iPhone' in d['name']][0])")
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1
+          xcrun simctl install $D sim/Build/Products/Release-iphonesimulator/TurboSouk.app; xcrun simctl launch $D com.rani.souk; sleep 75
+          xcrun simctl io $D screenshot teste.png; curl -s -m 8 -o /dev/null -w 'servidor %{http_code} %{size_download}\n' http://localhost:8071/ | tee t.txt; echo "::notice::$(cat t.txt)"
+          gh release upload iphone teste.png --clobber
