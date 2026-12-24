@@ -1,0 +1,21 @@
+name: TurboSouk
+options: { bundleIdPrefix: com.rani, deploymentTarget: { iOS: "15.0" } }
+targets:
+  TurboSouk:
+    type: application
+    platform: iOS
+    sources: [TurboSouk]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: com.rani.souk, MARKETING_VERSION: "3.0", CURRENT_PROJECT_VERSION: "3", TARGETED_DEVICE_FAMILY: "1,2", ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, SWIFT_VERSION: "5.0" }
+    info:
+      path: TurboSouk/Info.plist
+      properties:
+        CFBundleDisplayName: Turbo Souk
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSLocalNetworkUsageDescription: Para jogar com quem está no mesmo Wi-Fi.
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: true, NSAllowsLocalNetworking: true }

@@ -1,0 +1,12 @@
+name: IPA
+on: [push, workflow_dispatch]
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - run: xcodebuild -project TurboSouk.xcodeproj -scheme TurboSouk -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - run: mkdir Payload && cp -r build/Build/Products/Release-iphoneos/TurboSouk.app Payload/ && zip -qr TurboSouk.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: TurboSouk, path: TurboSouk.ipa }
