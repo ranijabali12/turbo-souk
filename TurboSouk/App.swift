@@ -140,7 +140,7 @@ final class Tela: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavi
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
     override func viewDidLoad() {
-        super.viewDidLoad(); view.backgroundColor = UIColor(white: 0.15, alpha: 1)
+        super.viewDidLoad(); view.backgroundColor = UIColor(red: 0.91, green: 0.945, blue: 0.97, alpha: 1)
         let k = WKWebViewConfiguration(); k.allowsInlineMediaPlayback = true; k.mediaTypesRequiringUserActionForPlayback = []
         k.userContentController.add(self, name: "sala")
         k.userContentController.addUserScript(WKUserScript(source: "window.Android={ip:()=>prompt('ip')||'',sala:n=>webkit.messageHandlers.sala.postMessage(n||'')};", injectionTime: .atDocumentStart, forMainFrameOnly: true))

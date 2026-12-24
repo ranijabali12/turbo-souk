@@ -2,11 +2,18 @@ name: IPA
 on: [push, workflow_dispatch]
 jobs:
   ipa:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix: { maquina: [macos-15, macos-15-intel, macos-26] }
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen && xcodegen generate
-      - run: xcodebuild -project TurboSouk.xcodeproj -scheme TurboSouk -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
-      - run: mkdir Payload && cp -r build/Build/Products/Release-iphoneos/TurboSouk.app Payload/ && zip -qr TurboSouk.ipa Payload
+      - name: Compila
+        run: |
+          set -o pipefail
+          xcodebuild -project TurboSouk.xcodeproj -scheme TurboSouk -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee x.log | tail -5 || { grep -E "error:" x.log | sort -u | head -8 | while read l; do echo "::error::$l"; done; exit 1; }
+      - run: mkdir Payload && cp -r build/Build/Products/Release-iphoneos/TurboSouk.app Payload/ && zip -qr TurboSouk.ipa Payload && ls -la TurboSouk.ipa Payload/TurboSouk.app
       - uses: actions/upload-artifact@v4
-        with: { name: TurboSouk, path: TurboSouk.ipa }
+        with: { name: "TurboSouk-${{ matrix.maquina }}", path: TurboSouk.ipa }
