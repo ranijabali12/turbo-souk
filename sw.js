@@ -1,5 +1,5 @@
 // guarda o jogo inteiro no aparelho; cada publicação troca a versão
-const V = 'souk-f0e0a81d83', A = ['./', 'jogo.html', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png', 'capa.jpg'];
+const V = 'souk-2a3e229170', A = ['./', 'jogo.html', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png', 'capa.jpg'];
 // no Android o jogo vem pelo APK: nada fica guardado e a página é sempre a mais nova
 const AND = /Android/.test(navigator.userAgent), CAPA = u => /\/(index\.html)?$/.test(u.pathname);
 addEventListener('install', e => e.waitUntil(AND ? skipWaiting() : caches.open(V).then(c => c.addAll(A.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())));
